@@ -863,11 +863,14 @@ html.i18n-pending body{visibility:hidden}
    line heights were tuned for. */
 :root[lang="ar"] body{line-height:1.75}
 :root[lang="ar"] h1,:root[lang="ar"] h2,:root[lang="ar"] h3,:root[lang="ar"] h4{line-height:1.45}
-/* The name is set in Amiri, a classical Naskh: it carries the hero the way the
-   condensed Anton does in English, without shouting. Naskh runs smaller on the
-   body and deeper below the line, hence the larger size and looser leading. */
-:root[lang="ar"] .hero__giant{font-family:"Amiri",var(--f-hero);font-weight:700;
-  font-size:clamp(3.4rem,15vw,9.5rem);line-height:1.35;gap:0}
+/* The Arabic name runs on one line: stacked, the descender of the first word and the
+   tall letters of the second force a gap that splits the name in two. Readex Pro is
+   drawn wide with open counters, so the joined letters keep room between them at
+   display size (Arabic cannot be letter-spaced without breaking the joins). The size
+   follows the viewport so both words fit side by side down to 320px. */
+:root[lang="ar"] .hero__giant{font-family:"Readex Pro",var(--f-hero);font-weight:600;
+  flex-direction:row;justify-content:center;white-space:nowrap;
+  font-size:clamp(2.6rem,13.5vw,8.5rem);line-height:1.35;gap:.24em}
 :root[lang="ar"] .pcard__title,:root[lang="ar"] .section-title,
 :root[lang="ar"] .case-hero__title{line-height:1.4}
 /* The small mono labels read too small once they fall back to an Arabic face. */
@@ -918,4 +921,18 @@ html.i18n-pending body{visibility:hidden}
   .nav__cta,.brand{position:relative;z-index:95}
   [dir="rtl"] .nav__menu{transform:translateX(-100%)}
   [dir="rtl"] .nav.is-open .nav__menu{transform:none}
+}
+
+/* Between the phone menu and a full desktop bar, the language switch leaves no room
+   for seven links and two buttons at their normal spacing: tighten, never overflow. */
+@media (min-width:761px) and (max-width:960px){
+  .nav__links{gap:clamp(.7rem,1.9vw,1.2rem)}
+  .nav__cta{gap:.5rem}
+  .nav__cta .btn,.lang-toggle{padding-inline:.85rem}
+  .nav__cta .btn svg{display:none}
+}
+/* On the homepage even that is not enough at tablet width, so the email button steps
+   aside; the Contact link next to it leads to the same address. */
+@media (min-width:761px) and (max-width:880px){
+  .nav__menu ~ .nav__cta .btn{display:none}
 }
