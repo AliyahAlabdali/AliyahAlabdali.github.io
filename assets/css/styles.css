@@ -39,11 +39,11 @@
   /* Type */
   /* Each stack names an Arabic face right after its Latin one. Browsers pick a
      font per character, so in the Arabic version tool names such as PyTorch keep
-     the Latin face and only the Arabic letters fall through to Cairo / IBM Plex
-     Sans Arabic. Google Fonts serves those files per Unicode range, so English
+     the Latin face and only the Arabic letters fall through to IBM Plex Sans
+     Arabic, the one Arabic face on the site. Google Fonts serves those files per Unicode range, so English
      pages never download them. */
-  --f-hero:"Anton","Cairo","Archivo Black",var(--f-display);
-  --f-display:"Space Grotesk","Cairo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-hero:"Anton","IBM Plex Sans Arabic","Archivo Black",var(--f-display);
+  --f-display:"Space Grotesk","IBM Plex Sans Arabic",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-body:"DM Sans","IBM Plex Sans Arabic",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"JetBrains Mono","IBM Plex Sans Arabic",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
 
@@ -855,6 +855,12 @@ html.i18n-pending body{visibility:hidden}
 .lang-toggle:hover{border-color:var(--pink);color:var(--pink);background:rgba(226,180,189,.08)}
 .lang-toggle:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 
+/* The space character comes from the first font in the stack, and a monospaced space
+   is twice as wide as Arabic expects, so labels read as if words were missing. Arabic
+   labels take the body stack; chips keep the code face for tool names and only have
+   their spaces pulled in. */
+:root[lang="ar"]{--f-mono:var(--f-body)}
+:root[lang="ar"] .chip{font-family:"JetBrains Mono",var(--f-body);word-spacing:-.25em}
 /* Arabic is a joined script: tracking pulls the letters apart, and the uppercase
    transforms have nothing to act on, so both are switched off wholesale. */
 :root[lang="ar"] body *{letter-spacing:0!important}
@@ -864,15 +870,13 @@ html.i18n-pending body{visibility:hidden}
 :root[lang="ar"] body{line-height:1.75}
 :root[lang="ar"] h1,:root[lang="ar"] h2,:root[lang="ar"] h3,:root[lang="ar"] h4{line-height:1.45}
 /* The Arabic name runs on one line: stacked, the descender of the first word and the
-   tall letters of the second force a gap that splits the name in two. Readex Pro is
-   drawn wide with open counters, so the joined letters keep room between them at
-   display size (Arabic cannot be letter-spaced without breaking the joins). The size
-   follows the viewport so both words fit side by side down to 320px. */
-:root[lang="ar"] .hero__giant{font-family:"Readex Pro",var(--f-hero);font-weight:600;
+   tall letters of the second force a gap that splits the name in two. The size follows
+   the viewport so both words fit side by side down to 320px. */
+:root[lang="ar"] .hero__giant{font-family:var(--f-display);font-weight:700;
   flex-direction:row;justify-content:center;white-space:nowrap;
-  font-size:clamp(2.6rem,13.5vw,8.5rem);line-height:1.35;gap:.24em}
-/* The opening phrase leads straight into the name, so it shares its face. */
-:root[lang="ar"] .intro__mark{font-family:"Readex Pro",var(--f-hero);font-weight:600;
+  font-size:clamp(2.9rem,15vw,9rem);line-height:1.4;gap:.24em}
+/* The opening phrase leads straight into the name, so it is set the same way. */
+:root[lang="ar"] .intro__mark{font-family:var(--f-display);font-weight:700;
   line-height:1.5;max-width:90vw;white-space:nowrap}
 :root[lang="ar"] .pcard__title,:root[lang="ar"] .section-title,
 :root[lang="ar"] .case-hero__title{line-height:1.4}
@@ -885,6 +889,14 @@ html.i18n-pending body{visibility:hidden}
 :root[lang="ar"] .ai-chat__head p,:root[lang="ar"] .chip,:root[lang="ar"] .pipe-app,
 :root[lang="ar"] .badge{font-size:max(.8rem,1em)}
 :root[lang="ar"] .nav__links a{font-size:.92rem}
+/* Arabic lines are taller, so the project deck steps down less per card to keep the
+   last one's buttons on a 720px-high laptop screen. */
+@media (min-width:1024px){
+  :root[lang="ar"] .pstack__item:nth-child(2){--pstack-offset:22px}
+  :root[lang="ar"] .pstack__item:nth-child(3){--pstack-offset:44px}
+  :root[lang="ar"] .pstack__item:nth-child(4){--pstack-offset:66px}
+  :root[lang="ar"] .pstack__item:nth-child(5){--pstack-offset:88px}
+}
 /* Diagrams keep their left-to-right flow; only their labels are translated. */
 [dir="rtl"] svg{direction:ltr}
 
