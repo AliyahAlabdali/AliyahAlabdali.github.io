@@ -6,7 +6,7 @@ window.I18N_AR = {
   /* ---- index.html ---- */
   "Aliyah Alabdali · AI / ML Engineer · Computer Vision & Deep Learning": "عاليه العبدلي · مهندسة ذكاء اصطناعي وتعلّم آلة · الرؤية الحاسوبية والتعلّم العميق",
   "Aliyah Alabdali is an Artificial Intelligence graduate (First Class Honors, GPA 4.0) building production-ready AI across Computer Vision, NLP, and Generative AI, from model development to full-stack deployment.": "عاليه العبدلي خريجة ذكاء اصطناعي (مرتبة الشرف الأولى، معدل 4.0) تبني حلول ذكاء اصطناعي جاهزة للإنتاج في الرؤية الحاسوبية ومعالجة اللغات الطبيعية والذكاء الاصطناعي التوليدي، من تطوير النماذج حتى النشر المتكامل.",
-  "Imagine, Build, Impact.": "تخيّل، ابنِ، أثّر.",
+  "Imagine, Build, Impact.": "من الفكرة إلى الأثر.",
   "Skip to content": "تخطَّ إلى المحتوى",
   "Aliyah Alabdali home": "الصفحة الرئيسية لعاليه العبدلي",
   "Aliyah": "عاليه",

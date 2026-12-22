@@ -871,6 +871,9 @@ html.i18n-pending body{visibility:hidden}
 :root[lang="ar"] .hero__giant{font-family:"Readex Pro",var(--f-hero);font-weight:600;
   flex-direction:row;justify-content:center;white-space:nowrap;
   font-size:clamp(2.6rem,13.5vw,8.5rem);line-height:1.35;gap:.24em}
+/* The opening phrase leads straight into the name, so it shares its face. */
+:root[lang="ar"] .intro__mark{font-family:"Readex Pro",var(--f-hero);font-weight:600;
+  line-height:1.5;max-width:90vw;white-space:nowrap}
 :root[lang="ar"] .pcard__title,:root[lang="ar"] .section-title,
 :root[lang="ar"] .case-hero__title{line-height:1.4}
 /* The small mono labels read too small once they fall back to an Arabic face. */
