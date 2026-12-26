@@ -567,7 +567,7 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.12;
 }
 
 /* Scroll progress bar */
-.scroll-progress{position:fixed;top:0;left:0;height:3px;width:0%;z-index:300;
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:300;
   background:var(--grad-primary);pointer-events:none}
 
 .orb{animation:drift 26s ease-in-out infinite alternate}
@@ -1078,7 +1078,7 @@ html.i18n-pending body{visibility:hidden}
 [dir="rtl"] svg{direction:ltr}
 
 /* Mirror what was laid out for left-to-right. */
-[dir="rtl"] .scroll-progress{left:auto;right:0}
+[dir="rtl"] .scroll-progress{transform-origin:100% 50%}
 /* Readouts like "~20%" or "2-3x" are left-to-right expressions; in a right-to-left
    line the bidi algorithm would reorder their parts into "%20~". */
 [dir="rtl"] .pstat .n,[dir="rtl"] .metric .num{direction:ltr;unicode-bidi:isolate;text-align:right}
@@ -1131,3 +1131,6 @@ html.i18n-pending body{visibility:hidden}
 
 /* Terms whose capitals matter (mAP) inside labels set in capitals. */
 .as-is{text-transform:none;font-style:normal}
+
+/* Off screen, endless animations wait (main.js). */
+.is-away,.is-away *,.is-away *::before,.is-away *::after{animation-play-state:paused!important}

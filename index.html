@@ -6,7 +6,7 @@
      i18n.js has swapped the text in, so Arabic visitors never see English flash. -->
 <script>(function(){try{var m=/[?&]lang=(en|ar)/.exec(location.search),l=m?m[1]:localStorage.getItem("lang");if(l==="ar"){var r=document.documentElement;r.lang="ar";r.dir="rtl";r.classList.add("i18n-pending");setTimeout(function(){r.classList.remove("i18n-pending")},3000)}}catch(e){}})();</script>
 <!-- 3D layer: reserve its space before first paint; scene3d.js drops the class if it can't run. -->
-<script>(function(){var c=navigator.connection;if(window.WebGL2RenderingContext&&!(c&&c.saveData)){document.documentElement.classList.add("gl");["https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js","assets/js/scene3d.js?v=6"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})}})();</script>
+<script>(function(){var c=navigator.connection;if(window.WebGL2RenderingContext&&!(c&&c.saveData)){document.documentElement.classList.add("gl");["https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js","assets/js/scene3d.js?v=7"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})}})();</script>
 <script src="assets/js/transitions.js?v=2"></script>
 <link rel="expect" href="#work" blocking="render">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,7 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="assets/css/styles.css?v=17">
+<link rel="stylesheet" href="assets/css/styles.css?v=18">
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -707,7 +707,7 @@
 
 <script src="assets/js/i18n-ar.js?v=9" defer></script>
 <script src="assets/js/i18n.js?v=3" defer></script>
-<script src="assets/js/main.js?v=10" defer></script>
-<script src="assets/js/scene3d.js?v=6" type="module"></script>
+<script src="assets/js/main.js?v=11" defer></script>
+<script src="assets/js/scene3d.js?v=7" type="module"></script>
 </body>
 </html>

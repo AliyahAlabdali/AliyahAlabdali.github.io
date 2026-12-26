@@ -111,39 +111,59 @@
   var timeline = document.querySelector(".timeline");
   var tlItems = timeline ? Array.prototype.slice.call(timeline.querySelectorAll(".tl-item")) : [];
   if(timeline && !reduce) timeline.classList.add("is-live");
+  /* Once per frame, reading every position before writing any style, so a scroll
+     never makes the browser lay the page out twice. */
+  var scrollQueued = false;
   function onScroll(){
-    if(nav) nav.classList.toggle("is-stuck", window.scrollY > 12);
-    if(progressBar){
-      var h = document.documentElement;
-      var max = h.scrollHeight - h.clientHeight;
-      progressBar.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + "%";
-    }
+    if(!scrollQueued){ scrollQueued = true; requestAnimationFrame(scrollPass); }
+  }
+  function scrollPass(){
+    scrollQueued = false;
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight, y = window.scrollY;
+    var vh = window.innerHeight, r;
+    var rows = [], line = null, lit = [];
     if(!reduce){
-      var vh = window.innerHeight, r;
+      strips.forEach(function(row){ rows.push(row.parentNode.getBoundingClientRect()); });
+      if(timeline){
+        r = timeline.getBoundingClientRect();
+        if(r.top < vh + 200 && r.bottom > -200){
+          line = r;
+          lit = tlItems.map(function(it){ return it.getBoundingClientRect().top < vh * .7; });
+        }
+      }
+    }
+    if(nav) nav.classList.toggle("is-stuck", y > 12);
+    if(progressBar) progressBar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, y / max) : 0).toFixed(4) + ")";
+    if(!reduce){
       /* The hero name sinks back as the page moves on. */
-      if(giantName && window.scrollY < vh * 1.2){
-        giantName.style.setProperty("--out", Math.min(1, window.scrollY / (vh * .8)).toFixed(3));
+      if(giantName && y < vh * 1.2){
+        giantName.style.setProperty("--out", Math.min(1, y / (vh * .8)).toFixed(3));
       }
       /* The two big text rows slide against each other. */
-      strips.forEach(function(row){
-        r = row.parentNode.getBoundingClientRect();
+      strips.forEach(function(row, i){
+        r = rows[i];
         if(r.bottom < -100 || r.top > vh + 100) return;
         var along = (vh - r.top) / (vh + r.height);
         row.style.transform = "translate3d(" + ((+row.dataset.strip > 0 ? along - 1 : -along) * 32).toFixed(2) + "%,0,0)";
       });
       /* The timeline fills up to the line being read. */
-      if(timeline){
-        r = timeline.getBoundingClientRect();
-        var p = Math.min(1, Math.max(0, (vh * .7 - r.top) / r.height));
+      if(line){
+        var p = Math.min(1, Math.max(0, (vh * .7 - line.top) / line.height));
         timeline.style.setProperty("--fill", p.toFixed(3));
-        tlItems.forEach(function(it){
-          it.classList.toggle("is-lit", it.getBoundingClientRect().top < vh * .7);
-        });
+        tlItems.forEach(function(it, i){ it.classList.toggle("is-lit", lit[i]); });
       }
     }
   }
-  onScroll();
+  scrollPass();
   window.addEventListener("scroll", onScroll, {passive:true});
+
+  /* Endless animations rest while their section is off screen. */
+  if("IntersectionObserver" in window){
+    var restIO = new IntersectionObserver(function(list){
+      list.forEach(function(e){ e.target.classList.toggle("is-away", !e.isIntersecting); });
+    }, {rootMargin: "120px"});
+    document.querySelectorAll(".hero, .case-hero, .pipeline, .contact").forEach(function(s){ restIO.observe(s); });
+  }
 
   /* ---- Sliding nav pill ----
      The pill marks the section being read, and only borrows itself to whatever

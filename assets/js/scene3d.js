@@ -92,7 +92,9 @@ async function start(T){
       glass: {roughness: .05, transparent: true, opacity: .28, clearcoat: 1, depthWrite: false},
       glow: {roughness: .5, emissive: color, emissiveIntensity: .85}
     }[kind];
-    return cache[id] = new T.MeshPhysicalMaterial({color, ...o});
+    const m = cache[id] = new T.MeshPhysicalMaterial({color, ...o});
+    if(kind !== "glass" && kind !== "glow") m.userData.kind = kind;
+    return m;
   }
 
   /* ---- Geometry helpers ---- */
@@ -123,6 +125,48 @@ async function start(T){
       bevelThickness: bevel, bevelSegments: 6, curveSegments: 20});
     g.center();
     return g;
+  }
+
+  /* Joins the parts of a group that never move against each other, so each finish is one
+     draw instead of one per part. The colours go into the geometry. Parts in `loose`
+     keep moving on their own, but share the same material. */
+  const painted = {};
+  function fuse(group, loose = []){
+    const kinds = {};
+    group.children.forEach(o => { const k = o.isMesh && o.material.userData.kind; if(k) (kinds[k] ||= []).push(o); });
+    for(const k in kinds){
+      if(!painted[k]){ painted[k] = mat(C.white, k).clone(); painted[k].vertexColors = true; }
+      const join = parts => {
+        const idx = [];
+        let n = 0, at = 0;
+        const geos = parts.map(([o, move]) => {
+          const g = o.geometry.clone();
+          if(move){ o.updateMatrix(); g.applyMatrix4(o.matrix); }
+          n += g.attributes.position.count;
+          return g;
+        });
+        const P = new Float32Array(n * 3), N = new Float32Array(n * 3), K = new Float32Array(n * 3);
+        geos.forEach((g, i) => {
+          const c = g.attributes.position.count, tint = parts[i][0].material.color;
+          P.set(g.attributes.position.array, at * 3); N.set(g.attributes.normal.array, at * 3);
+          for(let j = at; j < at + c; j++) tint.toArray(K, j * 3);
+          if(g.index) for(const v of g.index.array) idx.push(v + at);
+          else for(let j = 0; j < c; j++) idx.push(at + j);
+          at += c;
+        });
+        const g = new T.BufferGeometry();
+        g.setAttribute("position", new T.BufferAttribute(P, 3)); g.setAttribute("normal", new T.BufferAttribute(N, 3));
+        g.setAttribute("color", new T.BufferAttribute(K, 3)); g.setIndex(idx);
+        return g;
+      };
+      const still = kinds[k].filter(o => !loose.includes(o));
+      const free = kinds[k].filter(o => loose.includes(o)).map(o => [o, join([[o, false]])]);
+      if(still.length){
+        const one = join(still.map(o => [o, true]));
+        group.remove(...still); mesh(one, painted[k], 0, 0, 0, group);
+      }
+      free.forEach(([o, g]) => { o.geometry = g; o.material = painted[k]; });
+    }
   }
 
   /* ---- Robot ---- */
@@ -158,7 +202,7 @@ async function start(T){
       palm.scale.set(.9, 1.1, .75);
       const cuff = mesh(new T.TorusGeometry(.13, .05, 14, 30), mat(C.joint), 0, -.19, 0, h);
       cuff.rotation.x = Math.PI / 2;
-      g.add(h);
+      fuse(h); g.add(h);
       return h;
     });
 
@@ -179,6 +223,7 @@ async function start(T){
     const bits = [C.ice, C.frost, C.joint, C.soft, C.white, C.jointDeep].map((c, i) =>
       mesh(i % 2 ? rbox(.2, .2, .2, .05, 3) : ball(.11, 20), mat(c), 0, 0, 0, kit));
     g.add(kit);
+    fuse(body); fuse(head, [stick, ...bars]); fuse(cap); fuse(bag); fuse(kit, bits);
     const wear = {cap: 0, bag: 0, kit: 0};
 
     const jet = new T.Group();
@@ -202,6 +247,7 @@ async function start(T){
         cap.scale.setScalar(Math.max(.001, wear.cap)); cap.position.y = 1.3 + (1 - wear.cap) * .9;
         bag.scale.setScalar(Math.max(.001, wear.bag)); bag.position.set(-.9, -1.14 + Math.sin(t * 1.5 + .7) * .05, .3);
         kit.scale.setScalar(Math.max(.001, wear.kit));
+        cap.visible = wear.cap > .005; bag.visible = wear.bag > .005; kit.visible = wear.kit > .005;
         bits.forEach((b, i) => {
           const a = t * .9 + i * Math.PI / 3;
           b.position.set(Math.cos(a) * 1.45, -.05 + Math.sin(a + .6) * .32, Math.sin(a) * 1.2);
@@ -256,6 +302,7 @@ async function start(T){
       const lens = mesh(ball(.17, 36), mat(C.jointDeep, "gloss"), 0, 0, .58, cam);
       lens.scale.z = .6; ring.renderOrder = 1;
       mesh(ball(.035), new T.MeshBasicMaterial({color: 0xff6f7d}), .24, .16, .62, cam);
+      fuse(g); fuse(cam);
       cam.position.y = -.06; cam.rotation.x = .16;
       g.rotation.set(.05, .22, 0);
       return {group: g, tick(t){
@@ -283,6 +330,7 @@ async function start(T){
       mesh(bubble(.86, .5, .2, 1), mat(C.joint), 0, 0, 0, b);
       mesh(rbox(.48, .06, .06, .028, 3), mat(C.ice), 0, .14, .13, b);
       mesh(rbox(.3, .06, .06, .028, 3), mat(C.ice), -.09, .01, .13, b);
+      fuse(a, dots); fuse(b);
       a.position.set(-.14, .28, .14); b.position.set(.3, -.46, -.12);
       g.add(a, b);
       g.rotation.set(.08, .42, .04);
@@ -318,6 +366,7 @@ async function start(T){
       const grip = mesh(new T.CapsuleGeometry(.055, .32, 8, 20), mat(C.jointDeep), .33, -.33, 0, glass);
       grip.rotation.z = Math.PI / 4;
       g.add(glass);
+      fuse(g); fuse(front); fuse(glass);
       g.rotation.set(-.05, -.4, -.06);
       return {group: g, tick(t){
         glass.position.set(.2 + Math.sin(t * .9) * .16, -.06 + Math.cos(t * .9) * .1, .34);
@@ -341,6 +390,7 @@ async function start(T){
       mesh(rbox(.36, .06, .04, .018, 3), mat(C.jointDeep), .14, .08, .08, alert);
       mesh(rbox(.24, .06, .04, .018, 3), mat(C.joint), .08, -.06, .08, alert);
       g.add(alert);
+      fuse(g); fuse(alert);
       g.rotation.set(.06, -.34, .08);
       return {group: g, tick(t){
         const k = (t * .4) % 1, pop = k < .12 ? Math.sin(k / .12 * Math.PI) : 0;
@@ -377,6 +427,7 @@ async function start(T){
       cb.scale.set(1.15, .7, .8);
       const stem = mesh(new T.CapsuleGeometry(.1, .24, 8, 20), mat(C.joint), 0, -.42, -.16, g);
       stem.rotation.x = .3;
+      fuse(g);
       const scan = new T.Group();
       const ring = mesh(new T.TorusGeometry(.92, .016, 12, 90), mat(C.frost, "glow"), 0, 0, 0, scan);
       ring.rotation.x = Math.PI / 2;
@@ -475,9 +526,9 @@ async function start(T){
   }
 
   /* ---- Stages ---- */
-  const pointer = {x: 0, y: 0, seen: false};
+  const pointer = {x: 0, y: 0, seen: false, at: 0};
   if(!reduce){
-    const track = e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.seen = true; };
+    const track = e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.seen = true; pointer.at = performance.now(); };
     addEventListener("pointermove", e => { if(e.pointerType !== "touch") track(e); }, {passive: true});
     addEventListener("pointerdown", track, {passive: true});
   }
@@ -672,26 +723,34 @@ async function start(T){
 
     let pad = 0, base = 0, cur = null, u = 1, dur = 1, clock = 0, landed = 0, card = 0, spin = 0, turned = 0, thrust = 0, shown = 0;
     const from = {x: 0, y: 0, h: 0}, at = {x: 0, y: 0, h: 0}, prev = {x: 0, y: 0};
-    const place = s => {
-      if(s.sec && innerWidth < 900){
-        const b = s.sec.getBoundingClientRect();
-        return {x: rtl ? 62 : innerWidth - 62, y: b.top + 48, h: 88};
-      }
-      const b = s.el.getBoundingClientRect();
-      /* offsetHeight, not the box: entrance and tilt transforms must not resize it. */
-      return {x: b.left + b.width / 2, y: b.top + b.height / 2, h: s.el.offsetHeight * (s.k || 1)};
+    /* Places are measured in page coordinates when the layout changes, not on every
+       frame. Layout offsets, not boxes: entrance and tilt transforms must not move them. */
+    let top = 0, left = 0, side = 0, wide = 0, tall = 0, sy = 0, sawY = -1;
+    const pageBox = el => {
+      let x = 0, y = 0, n = el;
+      while(n){ x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return {x, y, w: el.offsetWidth, h: el.offsetHeight};
     };
-    const margin = () => {
-      const b = wrap.getBoundingClientRect();
-      const side = rtl ? b.left + pad : document.documentElement.clientWidth - b.right + pad;
-      const ok = side > 118;
-      return {x: rtl ? side / 2 : document.documentElement.clientWidth - side / 2, y: innerHeight * .6, h: ok ? Math.min(150, side * .92) : 0};
-    };
+    function measure(){
+      const m = pageBox(main), b = pageBox(wrap);
+      top = m.y; left = m.x; tall = innerHeight; sawY = -1;
+      wide = document.documentElement.clientWidth;
+      pad = parseFloat(getComputedStyle(wrap).paddingLeft);
+      side = (rtl ? b.x : wide - b.x - b.w) + pad;
+      spots.forEach(s => {
+        const e = pageBox(s.el);
+        s.at = !e.h ? null : s.sec && innerWidth < 900
+          ? {x: rtl ? 62 : innerWidth - 62, y: pageBox(s.sec).y + 48, h: 88}
+          : {x: e.x + e.w / 2, y: e.y + e.h / 2, h: e.h * (s.k || 1)};
+      });
+    }
+    const place = s => ({x: s.at.x, y: s.at.y - sy, h: s.at.h});
+    const margin = () => ({x: rtl ? side / 2 : wide - side / 2, y: tall * .6, h: side > 118 ? Math.min(150, side * .92) : 0});
     function pick(){
-      const vh = innerHeight;
+      const vh = tall;
       let best = null, score = .5;
       spots.forEach(s => {
-        if(!s.el.offsetHeight) return;
+        if(!s.at) return;
         const p = place(s), d = Math.abs(p.y / vh - .5) - (cur === s ? .08 : 0);
         /* Move on before the header would cover its head. */
         if(p.y - p.h / 2 < (cur === s ? 56 : 76)) return;
@@ -701,15 +760,18 @@ async function start(T){
     }
     return {
       size(){
-        pad = parseFloat(getComputedStyle(wrap).paddingLeft);
-        base = Math.max(...spots.map(s => s.el.offsetHeight ? place(s).h : 0), 90) * SPAN / TALL;
+        measure();
+        base = Math.max(...spots.map(s => s.at ? s.at.h : 0), 90) * SPAN / TALL;
         r.setPixelRatio(ratio(1.75)); r.setSize(base, base, false);
         cv.style.width = cv.style.height = base + "px";
       },
-      ready: () => r.compileAsync(scene, camera),
+      ready: () => r.compileAsync(scene, camera).then(() => warm(r, scene, camera)),
+      measure,
+      /* Standing still with nothing to react to, half the frames are enough. */
+      resting: () => shown && u >= 1 && landed > 2.3 && thrust < .02 && scrollY === sy && performance.now() - pointer.at > 400,
       draw(dt){
-        clock += dt;
-        const next = pick(), goal = next ? place(next) : margin(), o = main.getBoundingClientRect();
+        clock += dt; sy = scrollY;
+        const next = pick(), goal = next ? place(next) : margin();
         const heroHere = heroStage && heroStage.seen;
         const ht = heroHere ? heroStage.t || 0 : 99;
         if(!shown){ shown = 1; cur = next; clock = 0; }
@@ -732,11 +794,14 @@ async function start(T){
         const k = Math.max(0, at.h * outBack(rise) * (rise > 0 ? 1 : 0) * (1 - gone));
         cv.style.visibility = k < 4 ? "hidden" : "";
         if(k < 4) return;
-        cv.style.transform = `translate(${(at.x - o.left - base / 2).toFixed(1)}px,${(at.y - o.top - base / 2).toFixed(1)}px) scale(${(k * SPAN / TALL / base).toFixed(4)})`;
+        cv.style.transform = `translate(${(at.x - left - base / 2).toFixed(1)}px,${(at.y + sy - top - base / 2).toFixed(1)}px) scale(${(k * SPAN / TALL / base).toFixed(4)})`;
 
         /* Beside the deck it turns once for every new card. */
-        const n = deck.filter(d => d.getBoundingClientRect().top < innerHeight * .5).length;
-        if(n !== card){ if(!cur && !reduce) spin += Math.PI * 2; card = n; }
+        if(sy !== sawY){
+          sawY = sy;
+          const n = deck.filter(d => d.getBoundingClientRect().top < tall * .5).length;
+          if(n !== card){ if(!cur && !reduce) spin += Math.PI * 2; card = n; }
+        }
         turned = damp(turned, spin, 4.5, dt);
         rig.rotation.z = damp(rig.rotation.z, clamp(-vx / 1500, -.5, .5), 8, dt);
         turn.rotation.y = turned + (u < 1 ? Math.sin(Math.PI * e) * clamp((goal.x - from.x) / 500, -1, 1) * .9 : 0) + (1 - rise) * 5;
@@ -768,6 +833,22 @@ async function start(T){
     ease.level++; fit(); if(guide) guide.size();
   }
   const ratio = cap => Math.max(1, Math.min(devicePixelRatio || 1, cap) - ease.level * .25);
+
+  /* The graphics driver finishes a shader on its first real draw, which can hold the whole
+     page for a second on a first visit. One hidden frame of everything, waited for,
+     puts that behind the intro instead of in the middle of the opening. */
+  function warm(r, scene, camera){
+    const off = [];
+    scene.traverse(o => { if(!o.visible){ off.push(o); o.visible = true; } });
+    r.render(scene, camera);
+    off.forEach(o => { o.visible = false; });
+    const gl = r.getContext(), done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), since = performance.now();
+    gl.flush();
+    return new Promise(go => (function poll(){
+      if(done && !gl.isContextLost() && gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - since < 2500) setTimeout(poll, 16);
+      else { gl.deleteSync(done); go(); }
+    })());
+  }
 
   /* ---- Loop ---- */
   let active = null, raf = 0, last = 0;
@@ -810,7 +891,7 @@ async function start(T){
 
   for(const st of stages){ st.size(); st.update(reduce ? STILL : 0, .016, st.host.getBoundingClientRect()); }
   if(guide) guide.size();
-  await Promise.all([...stages.map(st => renderer.compileAsync(st.scene, st.camera)), guide && guide.ready()]);
+  await Promise.all([...stages.map(st => renderer.compileAsync(st.scene, st.camera).then(() => warm(renderer, st.scene, st.camera))), guide && guide.ready()]);
 
   const seen = new Set();
   const io = new IntersectionObserver(list => {
@@ -822,14 +903,17 @@ async function start(T){
   hosts.forEach(h => ro.observe(h));
   if(document.fonts) document.fonts.ready.then(() => { fit(); kick(); });
   if(guide){
-    let then = performance.now();
+    let then = performance.now(), drawn = then;
     const step = now => {
-      watch(now - then);
-      guide.draw(reduce ? 1 : Math.min(.05, (now - then) / 1000)); then = now;
+      watch(now - then); then = now;
+      if(reduce || now - drawn > 30 || !guide.resting()){
+        guide.draw(reduce ? 1 : Math.min(.05, (now - drawn) / 1000)); drawn = now;
+      }
       if(!reduce && root.classList.contains("gl")) requestAnimationFrame(step);
     };
     addEventListener("resize", () => { guide.size(); if(reduce) requestAnimationFrame(step); });
     if(document.fonts) document.fonts.ready.then(() => guide.size());
+    new ResizeObserver(() => guide.measure()).observe(document.getElementById("main"));
     if(reduce) addEventListener("scroll", () => requestAnimationFrame(step), {passive: true});
     requestAnimationFrame(step);
   }
