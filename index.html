@@ -6,7 +6,7 @@
      i18n.js has swapped the text in, so Arabic visitors never see English flash. -->
 <script>(function(){try{var m=/[?&]lang=(en|ar)/.exec(location.search),l=m?m[1]:localStorage.getItem("lang");if(l==="ar"){var r=document.documentElement;r.lang="ar";r.dir="rtl";r.classList.add("i18n-pending");setTimeout(function(){r.classList.remove("i18n-pending")},3000)}}catch(e){}})();</script>
 <!-- 3D layer: reserve its space before first paint; scene3d.js drops the class if it can't run. -->
-<script>(function(){var c=navigator.connection;if(window.WebGL2RenderingContext&&!(c&&c.saveData)){document.documentElement.classList.add("gl");var l=document.createElement("link");l.rel="modulepreload";l.href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js";document.head.appendChild(l)}})();</script>
+<script>(function(){var c=navigator.connection;if(window.WebGL2RenderingContext&&!(c&&c.saveData)){document.documentElement.classList.add("gl");["https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js","assets/js/scene3d.js?v=6"].forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.href=u;document.head.appendChild(l)})}})();</script>
 <script src="assets/js/transitions.js?v=2"></script>
 <link rel="expect" href="#work" blocking="render">
 <meta name="viewport" content="width=device-width, initial-scale=1">
