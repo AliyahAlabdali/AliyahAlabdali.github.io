@@ -5,37 +5,41 @@
 <!-- Language: set direction before first paint and hold the page hidden until
      i18n.js has swapped the text in, so Arabic visitors never see English flash. -->
 <script>(function(){try{var m=/[?&]lang=(en|ar)/.exec(location.search),l=m?m[1]:localStorage.getItem("lang");if(l==="ar"){var r=document.documentElement;r.lang="ar";r.dir="rtl";r.classList.add("i18n-pending");setTimeout(function(){r.classList.remove("i18n-pending")},3000)}}catch(e){}})();</script>
+<!-- 3D layer: reserve its space before first paint; scene3d.js drops the class if it can't run. -->
+<script>(function(){var c=navigator.connection;if(window.WebGL2RenderingContext&&!(c&&c.saveData)){document.documentElement.classList.add("gl");var l=document.createElement("link");l.rel="modulepreload";l.href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js";document.head.appendChild(l)}})();</script>
+<script src="assets/js/transitions.js?v=2"></script>
+<link rel="expect" href="#work" blocking="render">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aliyah Alabdali · AI / ML Engineer · Computer Vision & Deep Learning</title>
 <meta name="description" content="Aliyah Alabdali is an Artificial Intelligence graduate (First Class Honors, GPA 4.0) building production-ready AI across Computer Vision, NLP, and Generative AI, from model development to full-stack deployment.">
 <meta name="author" content="Aliyah Alabdali">
-<meta name="theme-color" content="#363D44">
+<meta name="theme-color" content="#11161D">
 <link rel="canonical" href="https://aliyahalabdali.github.io/">
 
 <!-- Open Graph / Twitter -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aliyah Alabdali · AI / ML Engineer">
 <meta property="og:description" content="Production-ready AI across Computer Vision, NLP, and Generative AI. First Class Honors AI graduate, GPA 4.0.">
-<meta property="og:image" content="https://aliyahalabdali.github.io/assets/img/social-preview.png?v=2">
+<meta property="og:image" content="https://aliyahalabdali.github.io/assets/img/social-preview.png?v=5">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Screenshot of Aliyah Alabdali's homepage hero, showing her name, navigation, a pink assistant icon, and links on a dark background.">
+<meta property="og:image:alt" content="Screenshot of Aliyah Alabdali's homepage hero, showing her name, navigation, her white 3D robot assistant, five small project objects, and links on a dark background.">
 <meta property="og:url" content="https://aliyahalabdali.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aliyah Alabdali · AI / ML Engineer">
 <meta name="twitter:description" content="Production-ready AI across Computer Vision, NLP, and Generative AI.">
-<meta name="twitter:image" content="https://aliyahalabdali.github.io/assets/img/social-preview.png?v=2">
+<meta name="twitter:image" content="https://aliyahalabdali.github.io/assets/img/social-preview.png?v=5">
 
 <!-- Favicon (inline monogram) -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%239B6A6C'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='54' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%233C70BA'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='54' fill='%23fff' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 
 <!-- Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="assets/css/styles.css?v=10">
+<link rel="stylesheet" href="assets/css/styles.css?v=16">
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -105,54 +109,58 @@
 <main id="main">
 
 <!-- ================= HERO ================= -->
-<section class="hero" aria-label="Introduction">
+<section class="hero" aria-label="Introduction" data-stage="hero">
   <div class="hero__beam" aria-hidden="true"></div>
   <div class="hero__orbs" aria-hidden="true">
     <div class="orb orb--1"></div><div class="orb orb--2"></div>
     <div class="spotlight" aria-hidden="true"></div>
   </div>
   <div class="wrap">
-    <div class="hero__topline" data-load data-delay="1">
-      <span class="hero__status">
-        <span class="dot" aria-hidden="true"></span> Open to AI / ML roles · Ready to relocate
-      </span>
-    </div>
-
     <div class="hero__stage">
       <h1 class="hero__giant" data-load data-delay="2" data-split="words">
         <span>Aliyah</span>
         <span>Alabdali</span>
       </h1>
-      <button type="button" class="hero__avatar" id="ai-launcher" data-load data-delay="3"
+      <button type="button" class="hero__avatar" id="ai-launcher" data-ai-launcher data-load data-delay="3"
         aria-haspopup="dialog" aria-controls="ai-chat" aria-expanded="false"
         aria-label="Chat with Aliyah's AI assistant">
         <span class="hero__avatar-ping" aria-hidden="true"></span>
         <span class="hero__avatar-inner">
           <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <line x1="60" y1="10" x2="60" y2="25" stroke="var(--mauve)" stroke-width="3" stroke-linecap="round"/>
-            <circle class="bot-antenna-tip" cx="60" cy="8" r="5" fill="var(--pink)"/>
-            <rect x="13" y="46" width="10" height="24" rx="5" fill="var(--mauve)"/>
-            <rect x="97" y="46" width="10" height="24" rx="5" fill="var(--mauve)"/>
+            <line x1="60" y1="10" x2="60" y2="25" stroke="var(--accent-strong)" stroke-width="3" stroke-linecap="round"/>
+            <circle class="bot-antenna-tip" cx="60" cy="8" r="5" fill="var(--accent)"/>
+            <rect x="13" y="46" width="10" height="24" rx="5" fill="var(--accent-strong)"/>
+            <rect x="97" y="46" width="10" height="24" rx="5" fill="var(--accent-strong)"/>
             <rect x="25" y="24" width="70" height="64" rx="23" fill="var(--bg)"/>
-            <rect x="35" y="47" width="50" height="23" rx="11.5" fill="var(--mauve)"/>
-            <circle class="bot-eye" cx="49" cy="58.5" r="4.4" fill="var(--pink)"/>
-            <circle class="bot-eye" cx="71" cy="58.5" r="4.4" fill="var(--pink)"/>
-            <rect x="51" y="76" width="4" height="7" rx="2" fill="var(--sage)"/>
-            <rect x="58" y="72" width="4" height="14" rx="2" fill="var(--sage)"/>
-            <rect x="65" y="76" width="4" height="7" rx="2" fill="var(--sage)"/>
+            <rect x="35" y="47" width="50" height="23" rx="11.5" fill="var(--accent-strong)"/>
+            <circle class="bot-eye" cx="49" cy="58.5" r="4.4" fill="var(--accent)"/>
+            <circle class="bot-eye" cx="71" cy="58.5" r="4.4" fill="var(--accent)"/>
+            <rect x="51" y="76" width="4" height="7" rx="2" fill="var(--mist)"/>
+            <rect x="58" y="72" width="4" height="14" rx="2" fill="var(--mist)"/>
+            <rect x="65" y="76" width="4" height="7" rx="2" fill="var(--mist)"/>
           </svg>
         </span>
-        <span class="hero__avatar-hint">Ask my AI assistant</span>
+        <span class="hero__avatar-hint">My AI assistant. Ask it about me</span>
       </button>
     </div>
 
     <div class="hero__cta" data-load data-delay="5">
-      <a class="btn btn--primary btn--pulse" href="#work">Projects
+      <a class="btn btn--primary btn--pulse" href="#work" data-magnet>Projects
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg>
       </a>
-      <a class="btn btn--ghost" href="#contact">Get in touch</a>
+      <a class="btn btn--ghost" href="#contact" data-magnet>Get in touch</a>
     </div>
   </div>
+
+  <!-- Real links laid over the 3D objects; scene3d.js keeps each one on its object.
+       Hidden when there is no 3D, where the project cards below do the same job. -->
+  <nav class="hero-props" aria-label="Featured projects">
+    <a href="projects/yaqidh.html" data-prop="yaqidh"><span>Yaqidh</span></a>
+    <a href="projects/intermind.html" data-prop="intermind"><span>InterMind</span></a>
+    <a href="projects/daleel.html" data-prop="daleel"><span>Daleel</span></a>
+    <a href="projects/sms-scam-detection.html" data-prop="nabeeh"><span>Nabeeh</span></a>
+    <a href="projects/brain-tumor.html" data-prop="brain"><span>Brain Tumor Classifier</span></a>
+  </nav>
 </section>
 
 <!-- ================= ABOUT ================= -->
@@ -172,6 +180,7 @@
     </div>
 
     <div class="facts" data-reveal data-delay="2" aria-label="Quick facts">
+      <span class="perch" data-perch aria-hidden="true"></span>
       <h3>At a glance</h3>
       <div class="fact">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -183,7 +192,7 @@
       </div>
       <div class="fact">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-        <div><div class="t">Availability</div><div class="d">Available&nbsp;now</div></div>
+        <div><div class="t">Availability</div><div class="d">Available now · Ready to relocate</div></div>
       </div>
     </div>
   </div>
@@ -195,6 +204,12 @@
      main.js scales it down as the next card rises over it. Phones run the same
      interaction with a tighter offset; cards flow normally for
      prefers-reduced-motion. -->
+<!-- Moves only as the page is scrolled. Decorative: every term is in the text below. -->
+<div class="strip" aria-hidden="true" translate="no" dir="ltr">
+  <div class="strip__row" data-strip="-1">Computer Vision <i>/</i> Deep Learning <i>/</i> Generative AI <i>/</i> NLP <i>/</i> Computer Vision <i>/</i> Deep Learning <i>/</i> Generative AI <i>/</i> NLP</div>
+  <div class="strip__row strip__row--solid" data-strip="1">PyTorch <i>/</i> YOLOv8 <i>/</i> LLMs &amp; RAG <i>/</i> LangGraph <i>/</i> ONNX <i>/</i> FastAPI <i>/</i> PyTorch <i>/</i> YOLOv8 <i>/</i> LLMs &amp; RAG <i>/</i> LangGraph <i>/</i> ONNX <i>/</i> FastAPI</div>
+</div>
+
 <section class="section projects" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <div class="pstack-head sec-head--split sec-head" data-reveal>
@@ -206,6 +221,7 @@
     </div>
 
     <div class="pstack">
+      <span class="perch" data-perch aria-hidden="true"></span>
 
       <!-- Project 01 : Yaqidh -->
       <div class="pstack__item">
@@ -473,6 +489,7 @@
       <h2 class="section-title" id="exp-h">Where I've worked.</h2>
     </div>
     <div class="timeline">
+      <span class="perch" data-perch aria-hidden="true"></span>
       <div class="tl-item" data-reveal>
         <div class="when">Mar to Jun 2025</div>
         <h3>Artificial Intelligence Trainee (Co-op)</h3>
@@ -505,6 +522,7 @@
     </div>
 
     <div class="pipeline">
+      <span class="perch" data-perch aria-hidden="true"></span>
       <div class="pipe-stage" data-reveal>
         <div class="pipe-stage__head"><span class="pipe-stage__n">01</span><h3>Data</h3></div>
         <div class="chips">
@@ -577,6 +595,7 @@
       <h2 class="section-title" id="edu-h">My degree and certifications.</h2>
     </div>
     <div class="edu-grid">
+      <span class="perch" data-perch aria-hidden="true"></span>
       <div class="panel" data-reveal>
         <span class="eyebrow no-rule">Education &amp; honors</span>
         <div class="edu-item">
@@ -635,6 +654,11 @@
           </a>
         </div>
       </div>
+      <button type="button" class="contact__bot" data-ai-launcher aria-haspopup="dialog" aria-controls="ai-chat"
+        aria-expanded="false" aria-label="Chat with Aliyah's AI assistant" data-reveal data-delay="2">
+        <span class="contact__bot-stage" aria-hidden="true"></span>
+        <span class="contact__bot-hint">Ask my AI assistant</span>
+      </button>
     </div>
   </div>
 </section>
@@ -654,7 +678,7 @@
   <div class="ai-chat__panel">
     <header class="ai-chat__head">
       <span class="ai-chat__bot" aria-hidden="true">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="16" height="14" rx="5" fill="var(--bg)"/><circle cx="9.5" cy="13" r="1.6" fill="var(--pink)"/><circle cx="14.5" cy="13" r="1.6" fill="var(--pink)"/><line x1="12" y1="2" x2="12" y2="6" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="6" width="16" height="14" rx="5" fill="var(--bg)"/><circle cx="9.5" cy="13" r="1.6" fill="var(--accent)"/><circle cx="14.5" cy="13" r="1.6" fill="var(--accent)"/><line x1="12" y1="2" x2="12" y2="6" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/></svg>
       </span>
       <div>
         <h2 id="ai-chat-title">Aliyah's AI Assistant</h2>
@@ -683,8 +707,9 @@
   </div>
 </div>
 
-<script src="assets/js/i18n-ar.js?v=5" defer></script>
-<script src="assets/js/i18n.js?v=1" defer></script>
-<script src="assets/js/main.js?v=6" defer></script>
+<script src="assets/js/i18n-ar.js?v=8" defer></script>
+<script src="assets/js/i18n.js?v=2" defer></script>
+<script src="assets/js/main.js?v=9" defer></script>
+<script src="assets/js/scene3d.js?v=6" type="module"></script>
 </body>
 </html>

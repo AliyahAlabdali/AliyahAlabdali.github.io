@@ -9,16 +9,23 @@
   padding-bottom:clamp(2.5rem,5vw,4rem)}
 .case-hero__orbs{position:absolute;inset:0;z-index:0;filter:blur(64px);opacity:.45;pointer-events:none}
 .case-hero .wrap{position:relative;z-index:1}
+/* The project's 3D object, in the free space beside the title. */
+.case-prop{display:none}
+@media (min-width:1080px){
+  .gl .case-prop{display:block;position:absolute;inset-inline-end:var(--gutter);top:-1.2rem;width:300px;height:320px;pointer-events:none}
+  /* Slightly smaller here, so the title still holds its line next to the object. */
+  .gl .case-hero__title{font-size:min(var(--step-4),2.85rem);max-width:min(36ch,calc(100% - 300px));text-wrap:balance}
+}
 .crumbs{display:flex;align-items:center;gap:.6rem;font-family:var(--f-mono);font-size:.76rem;
   color:var(--ink-2);margin-bottom:1.8rem;flex-wrap:wrap}
-.crumbs a{color:var(--pink);transition:color .25s}
+.crumbs a{color:var(--accent);transition:color .25s}
 .crumbs a:hover{color:var(--ink)}
 .crumbs span{opacity:.5}
 .case-hero__meta{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.3rem}
 /* Wide enough for a short case-study title to sit on one line: at 16ch even
    "Yaqidh: AI child-safety monitoring" was broken across two. */
 .case-hero__title{font-size:var(--step-4);max-width:34ch;margin-bottom:.7rem;font-weight:800}
-.case-hero__title em{font-style:normal;color:var(--pink)}
+.case-hero__title em{font-style:normal;color:var(--accent)}
 .case-hero__lede{font-size:var(--step-1);color:var(--ink-2);max-width:60ch;line-height:1.5}
 .case-hero__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.8rem}
 
@@ -34,8 +41,8 @@
 .case-nav{position:sticky;top:110px;display:grid;gap:.2rem}
 .case-nav a{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.02em;color:var(--ink-2);
   padding:.5rem .8rem;border-left:2px solid var(--line);transition:.25s}
-.case-nav a:hover{color:var(--ink);border-color:var(--mauve)}
-.case-nav a.active{color:var(--pink);border-color:var(--pink);background:var(--cream-2)}
+.case-nav a:hover{color:var(--ink);border-color:var(--accent-strong)}
+.case-nav a.active{color:var(--accent);border-color:var(--accent);background:var(--cream-2)}
 
 .case-content{max-width:70ch}
 .case-content--wide-tech{max-width:none;min-width:0}
@@ -50,9 +57,9 @@
 .case-block ul.ticks{display:grid;gap:.8rem;margin:.4rem 0 1.2rem}
 .case-block ul.ticks li{position:relative;padding-left:1.9rem;color:var(--ink-2);line-height:1.55}
 .case-block ul.ticks li::before{content:"";position:absolute;left:0;top:.15rem;width:20px;height:20px;
-  border-radius:6px;background:var(--pastel);
+  border-radius:6px;background:var(--accent-chip);
   -webkit-mask:var(--tick) center/13px no-repeat;mask:var(--tick) center/13px no-repeat;
-  background-color:var(--pink)}
+  background-color:var(--accent)}
 .case-block ul.ticks li strong{color:var(--ink)}
 
 /* Role split. Flex rather than auto-fit grid so the cards on the last row grow to
@@ -64,7 +71,7 @@
   transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,box-shadow .3s}
 .role-card:hover{box-shadow:var(--shadow-sm)}
 .role-card h4{font-family:var(--f-mono);font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--pink);margin-bottom:.5rem}
+  color:var(--accent);margin-bottom:.5rem}
 .role-card p{font-size:.92rem;margin:0;color:var(--ink-2)}
 
 /* Tech grid */
@@ -73,7 +80,7 @@
   background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .tech-col{background:var(--cream);padding:1.2rem 1.3rem;flex:1 1 180px;min-width:0;text-align:center}
 .tech-col h4{font-family:var(--f-mono);font-weight:700;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--pink);margin-bottom:.8rem}
+  color:var(--accent);margin-bottom:.8rem}
 .tech-col .chips{gap:.4rem;justify-content:center}
 @media (min-width:1180px){
   .tech-grid--five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -82,11 +89,11 @@
 }
 
 /* Challenge cards */
-.challenge{background:var(--cream);border:1px solid var(--line);border-left:3px solid var(--cherry);
+.challenge{background:var(--cream);border:1px solid var(--line);border-left:3px solid var(--accent-soft);
   border-radius:var(--radius-sm);padding:1.3rem 1.4rem;margin-bottom:1rem}
 .challenge h4{font-size:1.05rem;font-family:var(--f-display);margin-bottom:.5rem;color:var(--ink)}
 .challenge .tag{font-family:var(--f-mono);font-weight:700;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--pink);display:block;margin-bottom:.5rem}
+  color:var(--accent);display:block;margin-bottom:.5rem}
 .challenge p{margin:0;font-size:.95rem}
 .challenge p + p{margin-top:.6rem}
 
@@ -105,9 +112,9 @@
   padding:clamp(1.5rem,4vw,2.5rem);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);
   box-shadow:var(--shadow-sm);transition:transform .4s var(--ease),box-shadow .4s}
 .next-proj a:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.next-proj .t{font-family:var(--f-mono);font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pink)}
+.next-proj .t{font-family:var(--f-mono);font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .next-proj .n{font-family:var(--f-display);font-weight:700;font-size:var(--step-2);margin-top:.3rem}
-.next-proj .go{width:52px;height:52px;border-radius:50%;background:var(--mauve-deep);color:#fff;
+.next-proj .go{width:52px;height:52px;border-radius:50%;background:var(--accent-deep);color:#fff;
   display:grid;place-items:center;flex:0 0 auto;transition:transform .35s var(--ease)}
 .next-proj a:hover .go{transform:translateX(5px)}
 
@@ -116,7 +123,7 @@
   .case-nav{position:relative;top:0;display:flex;flex-wrap:wrap;gap:.4rem;
     padding-bottom:1.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--line)}
   .case-nav a{border-left:0;border:1px solid var(--line);border-radius:100px;padding:.45rem .9rem}
-  .case-nav a.active{border-color:var(--pink)}
+  .case-nav a.active{border-color:var(--accent)}
 }
 
 /* ----- Live demo panel --------------------------------------------------- */
@@ -125,20 +132,20 @@
 .live-embed__launch{width:100%;padding:clamp(2.6rem,6vw,4rem) 1.5rem;display:flex;flex-direction:column;
   align-items:center;gap:.9rem;text-align:center;
   background:linear-gradient(180deg,var(--surface),var(--cream-2));color:var(--ink)}
-.live-embed__launch svg{width:44px;height:44px;color:var(--pink);transition:transform .3s var(--ease)}
+.live-embed__launch svg{width:44px;height:44px;color:var(--accent);transition:transform .3s var(--ease)}
 .live-embed__launch:hover svg{transform:scale(1.1)}
 .live-embed__launch strong{font-family:var(--f-display);font-size:1.15rem}
 .live-embed__launch span{font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);max-width:44ch}
 .live-embed iframe{width:100%;height:min(70vh,680px);border:0;display:block;background:#fff}
 .live-embed--external{background:var(--cream-2)}
 .live-embed__note{font-family:var(--f-mono);font-size:.74rem;color:var(--ink-2);margin-top:.7rem}
-.live-embed__note a{color:var(--pink);text-decoration:underline}
+.live-embed__note a{color:var(--accent);text-decoration:underline}
 
 /* ----- Arabic (right-to-left) ------------------------------------------ */
 [dir="rtl"] .case-nav a{border-left:0;border-right:2px solid var(--line)}
 [dir="rtl"] .case-block ul.ticks li{padding-left:0;padding-right:1.9rem}
 [dir="rtl"] .case-block ul.ticks li::before{left:auto;right:0}
-[dir="rtl"] .challenge{border-left:1px solid var(--line);border-right:3px solid var(--cherry)}
+[dir="rtl"] .challenge{border-left:1px solid var(--line);border-right:3px solid var(--accent-soft)}
 [dir="rtl"] .next-proj a:hover .go{transform:translateX(-5px)}
 @media (max-width:860px){
   [dir="rtl"] .case-nav a{border:1px solid var(--line)}

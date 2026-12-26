@@ -44,12 +44,41 @@
   }
   if(!reduce){
     document.querySelectorAll("[data-split]").forEach(splitWords);
+    /* The Latin name also comes apart into letters. Arabic letters join, so the
+       Arabic name stays in whole words. */
+    var nameEl = document.querySelector(".hero__giant");
+    if(nameEl && lang !== "ar"){
+      nameEl.setAttribute("aria-label", nameEl.textContent.replace(/\s+/g, " ").trim());
+      var ci = 0;
+      nameEl.querySelectorAll(".word").forEach(function(w){
+        var s = w.textContent; w.textContent = ""; w.classList.add("word--split"); w.setAttribute("aria-hidden", "true");
+        s.split("").forEach(function(c){
+          var l = document.createElement("span"); l.className = "ch"; l.textContent = c;
+          l.style.setProperty("--i", ci++); w.appendChild(l);
+        });
+      });
+    }
+    /* Section headings rise word by word when their block scrolls in. */
+    document.querySelectorAll(".section-title, .contact__title, .case-block h2").forEach(function(h){
+      if(!h.closest("[data-reveal]")) return;
+      h.setAttribute("data-rise", "");
+      splitWords(h);
+    });
   }
 
   /* ---- Hero load-in ---- */
   var hero = document.querySelector(".hero, .case-hero");
   function startHero(){
     if(hero){ requestAnimationFrame(function(){ hero.classList.add("loaded"); }); }
+  }
+  /* The name arrives with the 3D burst, so the homepage gives the scene a moment
+     to load; it never waits longer than this, and not at all without 3D. */
+  function whenScene(max, go){
+    var de = document.documentElement, done = false;
+    function once(){ if(!done){ done = true; go(); } }
+    if(reduce || !hero || !hero.classList.contains("hero") || !de.classList.contains("gl") || de.classList.contains("gl-ready")){ once(); return; }
+    window.addEventListener("scene:ready", once);
+    setTimeout(once, max);
   }
 
   /* ---- Entry intro: a short cinematic reveal, shown once per browser
@@ -61,27 +90,56 @@
   try{ introAlreadyShown = !!sessionStorage.getItem("introShown"); }catch(e){}
   if(intro && !reduce && !introAlreadyShown){
     document.body.style.overflow = "hidden";
-    setTimeout(function(){
+    setTimeout(function(){ whenScene(2200, function(){
       intro.classList.add("is-out");
       document.body.style.overflow = "";
       try{ sessionStorage.setItem("introShown","1"); }catch(e){}
+      if(hero && document.documentElement.classList.contains("gl")) hero.classList.add("opening");
       startHero();
       setTimeout(function(){ intro.remove(); }, 1100);
-    }, 1200);
+    }); }, 1200);
   } else {
     if(intro) intro.remove();
-    startHero();
+    whenScene(900, startHero);
   }
 
   /* ---- Sticky nav shadow + scroll progress ---- */
   var nav = document.querySelector(".nav");
   var progressBar = document.querySelector(".scroll-progress");
+  var giantName = document.querySelector(".hero__giant");
+  var strips = document.querySelectorAll("[data-strip]");
+  var timeline = document.querySelector(".timeline");
+  var tlItems = timeline ? Array.prototype.slice.call(timeline.querySelectorAll(".tl-item")) : [];
+  if(timeline && !reduce) timeline.classList.add("is-live");
   function onScroll(){
     if(nav) nav.classList.toggle("is-stuck", window.scrollY > 12);
     if(progressBar){
       var h = document.documentElement;
       var max = h.scrollHeight - h.clientHeight;
       progressBar.style.width = (max>0 ? (h.scrollTop/max*100) : 0) + "%";
+    }
+    if(!reduce){
+      var vh = window.innerHeight, r;
+      /* The hero name sinks back as the page moves on. */
+      if(giantName && window.scrollY < vh * 1.2){
+        giantName.style.setProperty("--out", Math.min(1, window.scrollY / (vh * .8)).toFixed(3));
+      }
+      /* The two big text rows slide against each other. */
+      strips.forEach(function(row){
+        r = row.parentNode.getBoundingClientRect();
+        if(r.bottom < -100 || r.top > vh + 100) return;
+        var along = (vh - r.top) / (vh + r.height);
+        row.style.transform = "translate3d(" + ((+row.dataset.strip > 0 ? along - 1 : -along) * 32).toFixed(2) + "%,0,0)";
+      });
+      /* The timeline fills up to the line being read. */
+      if(timeline){
+        r = timeline.getBoundingClientRect();
+        var p = Math.min(1, Math.max(0, (vh * .7 - r.top) / r.height));
+        timeline.style.setProperty("--fill", p.toFixed(3));
+        tlItems.forEach(function(it){
+          it.classList.toggle("is-lit", it.getBoundingClientRect().top < vh * .7);
+        });
+      }
     }
   }
   onScroll();
@@ -137,16 +195,36 @@
 
   /* ---- Magnetic tilt on cards / media ---- */
   if(!reduce && canHover){
-    document.querySelectorAll(".skill-card, .pcard__shot, .role-card").forEach(function(el){
-      var max = el.classList.contains("pcard__shot") ? 4 : 6;
+    document.querySelectorAll(".skill-card, .pcard__shot, .role-card, .pipe-stage, .facts, .panel").forEach(function(el){
+      /* The wider the surface, the smaller the angle that reads as the same lean. */
+      var max = el.classList.contains("pcard__shot") ? 3 : el.classList.contains("panel") ? 2.5 : 5;
+      el.classList.add("tilt");
       el.addEventListener("mousemove", function(e){
+        if(el.hasAttribute("data-reveal") && !el.classList.contains("in")) return;
+        /* Once it has arrived, the slow reveal transition and its stagger delay
+           would make the card lag behind the cursor. */
+        el.style.transition = "transform .25s ease-out,box-shadow .4s,border-color .4s";
         var r = el.getBoundingClientRect();
         var px = (e.clientX-r.left)/r.width - .5;
         var py = (e.clientY-r.top)/r.height - .5;
-        el.style.transform = "perspective(800px) rotateX("+(-py*max)+"deg) rotateY("+(px*max)+"deg) translateY(-2px)";
+        el.style.transform = "perspective(900px) rotateX("+(-py*max).toFixed(2)+"deg) rotateY("+(px*max).toFixed(2)+"deg) translateY(-2px)";
+        el.style.setProperty("--gx", ((px+.5)*100).toFixed(1)+"%");
+        el.style.setProperty("--gy", ((py+.5)*100).toFixed(1)+"%");
       });
       el.addEventListener("mouseleave", function(){ el.style.transform = ""; });
     });
+
+    /* The hero name leans with the cursor; styles.css turns these into rotations. */
+    var giant = document.querySelector(".hero__giant");
+    if(giant && hero){
+      hero.addEventListener("mousemove", function(e){
+        giant.style.setProperty("--tx", (e.clientX/window.innerWidth - .5).toFixed(3));
+        giant.style.setProperty("--ty", (e.clientY/window.innerHeight - .5).toFixed(3));
+      });
+      hero.addEventListener("mouseleave", function(){
+        giant.style.setProperty("--tx", 0); giant.style.setProperty("--ty", 0);
+      });
+    }
   }
 
   /* ---- Projects: sticky stacking cards ----
@@ -172,11 +250,13 @@
     var pStep = 0;
     var pPinned = [];
     var pRung = [];
+    var pTop = [];
 
     /* Each card is anchored by its own height, so the stylesheet needs that height,
        plus the few constants the per-frame pass reads back. Nothing forces the cards,
        so these are simply what they measure. */
     function pstackMeasure(){
+      pTop = pcards.map(function(c){ return parseFloat(getComputedStyle(c.parentNode).top) || 0; });
       if(!pSingle.matches){
         pcards.forEach(function(c){ c.parentNode.style.removeProperty("--card-h"); });
         pPinned = [];
@@ -245,8 +325,15 @@
       }
 
       if(!single){
+        /* Two-column screens fold the deck in 3D: a card swings up flat as it reaches
+           its pin, and leans back once the next one lands on it. */
+        var landed = natTop.map(function(top, k){
+          return Math.min(1, Math.max(0, (vh - top) / (vh - pTop[k])));
+        });
         for(i = 0; i < pn; i++){
-          pcards[i].style.transform = "scale(" + scale[i].toFixed(4) + ")";
+          var lean = (1 - landed[i]) * 26 - (i < pn - 1 ? landed[i + 1] * 7 : 0);
+          pcards[i].style.transform =
+            "perspective(1600px) rotateX(" + lean.toFixed(2) + "deg) scale(" + scale[i].toFixed(4) + ")";
           if(pcards[i].style.clipPath) pcards[i].style.clipPath = "";
         }
         return;
@@ -385,6 +472,33 @@
       });
     }, {rootMargin:"0px 0px -8% 0px", threshold:.12});
     revealEls.forEach(function(el){ ro.observe(el); });
+  }
+
+  /* ---- Architecture diagrams draw themselves, once ----
+     In document order, which is also the order the data flows: boxes and labels
+     fade in, connecting lines are traced. Dashed lines keep their dashes and fade. */
+  if(!reduce && "IntersectionObserver" in window){
+    var dgo = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add("is-drawn"); dgo.unobserve(e.target); }
+      });
+    }, {threshold:.3});
+    document.querySelectorAll(".diagram").forEach(function(d){
+      var parts = Array.prototype.filter.call(
+        d.querySelectorAll("svg rect,svg path,svg line,svg polyline,svg polygon,svg circle,svg text"),
+        function(p){ return !p.closest("defs"); });
+      parts.forEach(function(p, i){
+        p.classList.add("dg");
+        p.style.setProperty("--d", Math.round(i / parts.length * 1100) + "ms");
+        if(/^(path|line|polyline)$/.test(p.tagName) && getComputedStyle(p).fill === "none" &&
+           getComputedStyle(p).strokeDasharray === "none"){
+          p.setAttribute("pathLength", "1");
+          p.classList.add("dg--line");
+        }
+      });
+      d.classList.add("will-draw");
+      dgo.observe(d);
+    });
   }
 
   /* ---- Metric count-up ---- */
@@ -567,7 +681,10 @@
   }
 
   /* ---- Robot launcher + chat panel wiring ---- */
-  var launcher = document.getElementById("ai-launcher");
+  /* Two robots open the same panel, the hero's and the contact section's; focus
+     goes back to whichever one was used. */
+  var launchers = Array.prototype.slice.call(document.querySelectorAll("[data-ai-launcher]"));
+  var launcher = launchers[0];
   var chat = document.getElementById("ai-chat");
   if(launcher && chat){
     var messages = chat.querySelector("#ai-chat-messages");
@@ -706,7 +823,9 @@
       launcher.focus();
     }
 
-    launcher.addEventListener("click", openChat);
+    launchers.forEach(function(b){
+      b.addEventListener("click", function(){ launcher = b; openChat(); });
+    });
     closeBtn && closeBtn.addEventListener("click", closeChat);
     chat.querySelectorAll("[data-close]").forEach(function(el){
       el.addEventListener("click", closeChat);

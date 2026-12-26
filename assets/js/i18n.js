@@ -132,6 +132,13 @@
     root.dir = "ltr";
   }
 
+  /* The language wipe (styles.css) is centred on the toggle, wherever it sits. */
+  function wipeFrom(btn){
+    var r = btn.getBoundingClientRect();
+    root.style.setProperty("--lx", (r.left + r.width / 2) + "px");
+    root.style.setProperty("--ly", (r.top + r.height / 2) + "px");
+  }
+
   /* ---- Toggle ---- */
   document.querySelectorAll("[data-lang-toggle]").forEach(function(btn){
     var next = lang === "ar" ? "en" : "ar";
@@ -144,10 +151,22 @@
       if(!readStored() || readStored() !== next){
         url += (url.indexOf("?") < 0 ? "?" : "&") + "lang=" + next;
       }
-      location.replace(url + location.hash);
+      /* Reload rather than navigate: with a #section in the address, navigating to
+         the same URL only jumps to that section and the language never changes. */
+      history.replaceState(null, "", url + location.hash);
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ location.reload(); return; }
+      try{ sessionStorage.setItem("langWipe", "1"); }catch(e){}
+      wipeFrom(btn);
+      root.classList.add("lang-out");
+      setTimeout(function(){ location.reload(); }, 430);
     });
   });
 
   root.classList.remove("i18n-pending");
+  if(root.classList.contains("lang-in")){
+    var toggle = document.querySelector("[data-lang-toggle]");
+    if(toggle) wipeFrom(toggle);
+    root.classList.add("lang-open");
+  }
   window.I18N = {lang: lang, t: t, units: units, norm: norm};
 })();
