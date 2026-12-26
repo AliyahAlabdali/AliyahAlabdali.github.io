@@ -276,18 +276,16 @@
        plus the few constants the per-frame pass reads back. Nothing forces the cards,
        so these are simply what they measure. */
     function pstackMeasure(){
+      var heights = pcards.map(function(c){ return c.offsetHeight; });
+      pcards.forEach(function(c, k){ c.parentNode.style.setProperty("--card-h", heights[k] + "px"); });
       pTop = pcards.map(function(c){ return parseFloat(getComputedStyle(c.parentNode).top) || 0; });
       if(!pSingle.matches){
-        pcards.forEach(function(c){ c.parentNode.style.removeProperty("--card-h"); });
         pPinned = [];
         pRung = [];
         pStep = 0;
         pRadius = 0;
         return;
       }
-      pcards.forEach(function(c){
-        c.parentNode.style.setProperty("--card-h", c.offsetHeight + "px");
-      });
       /* Where each item comes to rest: the denominator for arrival, and the basis
          for the rung ladder below. */
       pPinned = pcards.map(function(c){
