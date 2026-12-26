@@ -150,3 +150,6 @@
 @media (max-width:860px){
   [dir="rtl"] .case-nav a{border:1px solid var(--line)}
 }
+
+/* A wide diagram scrolls inside its own box; it must not widen the text column. */
+.case-nav,.case-content{min-width:0}

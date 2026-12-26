@@ -98,6 +98,10 @@
     units(start).forEach(function(u){
       var v = dict[u.key];
       if(v == null) return;
+      /* SVG text keeps a left-to-right base (its anchors depend on it), so isolate
+         the Arabic; otherwise numbers and commas land on the wrong side. */
+      var host = u.el || u.node.parentNode;
+      if(u.type !== "attr" && host.ownerSVGElement) v = "\u2067" + v + "\u2069";
       if(u.type === "html") u.el.innerHTML = v;
       else if(u.type === "attr") u.el.setAttribute(u.attr, v);
       else {

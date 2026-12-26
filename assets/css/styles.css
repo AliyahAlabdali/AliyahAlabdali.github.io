@@ -1128,3 +1128,6 @@ html.i18n-pending body{visibility:hidden}
 @media (min-width:761px) and (max-width:880px){
   .nav__menu ~ .nav__cta .btn{display:none}
 }
+
+/* Terms whose capitals matter (mAP) inside labels set in capitals. */
+.as-is{text-transform:none;font-style:normal}

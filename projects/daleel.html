@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/styles.css?v=16">
-<link rel="stylesheet" href="../assets/css/project.css?v=6">
+<link rel="stylesheet" href="../assets/css/styles.css?v=17">
+<link rel="stylesheet" href="../assets/css/project.css?v=7">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CreativeWork","name":"Daleel: RAG Document Assistant","author":{"@type":"Person","name":"Aliyah Alabdali"},"about":["Generative AI","Retrieval-augmented generation","AI agents"],"keywords":"RAG, n8n, Supabase, pgvector, OpenAI, vector search, AI agent"}
 </script>
@@ -153,7 +153,7 @@
       <ul class="ticks">
         <li><strong>Cited answers</strong>: every response names the documents it was drawn from, even when it combines several.</li>
         <li><strong>Safe document updates</strong>: a changed file replaces the old version only after its new chunks are indexed and counted, in a single transaction.</li>
-        <li><strong>Duplicate detection</strong>: unchanged re-uploads are recognised by SHA-256 hash and skipped.</li>
+        <li><strong>Duplicate detection</strong>: unchanged re-uploads are recognized by SHA-256 hash and skipped.</li>
         <li><strong>Conversation memory</strong>: follow-up questions use chat history stored in Postgres.</li>
         <li><strong>Fallback tools</strong>: web search and a calculator for questions the documents can't answer.</li>
         <li><strong>Injection-resistant</strong>: text inside documents is treated as data, so hidden instructions are ignored.</li>
@@ -198,7 +198,7 @@
       <p>Daleel answered single- and multi-document questions with the right sources, replaced an updated file,
         skipped a duplicate, and ignored a hidden instruction. The 16 offline checks cover workflow wiring, upload validation, the SQL schema, and that no
         credentials are committed.</p>
-      <p>The demo is a single run, not an accuracy benchmark; the repository includes a script that scores labelled
+      <p>The demo is a single run, not an accuracy benchmark; the repository includes a script that scores labeled
         questions for Hit@5 and MRR. Scanned-image PDFs aren't supported yet, only PDFs with selectable text.</p>
       <div class="prow__links" style="margin-top:1.4rem">
         <a class="link-arrow solid" href="https://github.com/AliyahAlabdali/Daleel" target="_blank" rel="noopener">View repository
@@ -225,9 +225,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M5 12h14m0 0l-6-6m6 6l-6 6"/></svg></a>
   </div>
 </footer>
-<script src="../assets/js/i18n-ar.js?v=8" defer></script>
-<script src="../assets/js/i18n.js?v=2" defer></script>
-<script src="../assets/js/main.js?v=9" defer></script>
+<script src="../assets/js/i18n-ar.js?v=9" defer></script>
+<script src="../assets/js/i18n.js?v=3" defer></script>
+<script src="../assets/js/main.js?v=10" defer></script>
 <script src="../assets/js/scene3d.js?v=6" type="module"></script>
 </body>
 </html>

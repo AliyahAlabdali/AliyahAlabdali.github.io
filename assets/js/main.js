@@ -669,7 +669,7 @@
   function mockReply(message){
     var q = message.toLowerCase();
     if(/who (is|are)|about (you|aliyah)|introduce|من هي|من عاليه|عرّف|عرف/.test(q)){
-      return t("Aliyah Alabdali is an AI/ML engineer and Artificial Intelligence graduate specialising in Computer Vision, NLP, and Generative AI. I can't reach the full assistant right now, so have a look around the portfolio for the details.");
+      return t("Aliyah Alabdali is an AI/ML engineer and Artificial Intelligence graduate specializing in Computer Vision, NLP, and Generative AI. I can't reach the full assistant right now, so have a look around the portfolio for the details.");
     }
     if(/project|built|shipped|portfolio|intermind|yaqidh|daleel|rag|nabeeh|scam|spam|sms|tumor|tumour|brain|mri|مشروع|مشاريع|يقظ|دليل|نبيه|أورام/.test(q)){
       return t("Her portfolio shows five projects: Yaqidh, InterMind, Daleel, Nabeeh (SMS scam detection), and the Brain Tumor MRI Classifier. I can't reach the full assistant right now, so open any of them in the Projects section for the full case study.");

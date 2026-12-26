@@ -45,7 +45,7 @@ for specifics, say they are not public.
 
 ## Skills
 
-Organised on the portfolio as a four-stage pipeline.
+Organized on the portfolio as a four-stage pipeline.
 
 - Data: Python, SQL, PostgreSQL, Data Preprocessing, Roboflow, REST APIs
 - Model: PyTorch, Transformers, Scikit-learn, OpenCV, LLMs & RAG, LangGraph, Fine-tuning
@@ -123,7 +123,7 @@ Links:
 ### Yaqidh: AI Child-Safety Monitoring (2025 to 2026, graduation project, Computer Vision)
 
 Yaqidh (يقظ, "vigilant") is a real-time system that watches live CCTV, detects
-child falls and violence with two custom YOLOv8s models (ONNX-optimised), and
+child falls and violence with two custom YOLOv8s models (ONNX-optimized), and
 sends zone-scoped WebSocket, SMS, and email alerts to parents, teachers, or
 facility managers, with video-backed incident records for review. Built for
 nurseries, schools, and homes, it connects to existing CCTV without new hardware.
@@ -132,7 +132,7 @@ Models were trained on 3,800+ collected and augmented images. Two dedicated
 YOLOv8 models are used, one for falls and one for violence.
 
 Her role (core contributor): developed the custom YOLOv8 fall-detection model;
-converted it to ONNX for optimised real-time inference; developed the backend
+converted it to ONNX for optimized real-time inference; developed the backend
 with FastAPI, PostgreSQL, and JWT/RBAC access control; developed the frontend
 including the React dashboards; implemented report generation.
 
@@ -141,7 +141,7 @@ React, JWT, RBAC.
 
 Key features: real-time detection of falls and violence from live CCTV streams;
 two dedicated YOLOv8 models; role-based alert routing; live analytics
-dashboards; JWT authentication with RBAC; ONNX-optimised inference.
+dashboards; JWT authentication with RBAC; ONNX-optimized inference.
 
 Documented results:
 - 0.81 mAP@50 on fall detection
@@ -168,11 +168,11 @@ labels brand-new hand-written messages never seen in training.
 Why macro-F1 mattered: scam messages are rare, so a model can score high
 accuracy by calling almost everything legitimate while missing the scams. The
 target was a strong macro-F1 that treats the rare class seriously, plus
-generalisation to unseen phrasing.
+generalization to unseen phrasing.
 
 Her role (individual project): prepared the imbalanced corpus, tokenizer and
 vocabulary; implemented the encoder (embeddings, multi-head attention, FFN,
-classifier head); trained and tuned for the minority class optimising macro-F1;
+classifier head); trained and tuned for the minority class optimizing macro-F1;
 validated on held-out data and new hand-written messages.
 
 Tech stack: PyTorch, Transformers, Scikit-learn, Gradio, Hugging Face Spaces.
@@ -221,8 +221,8 @@ Links:
 
 ### Brain Tumor MRI Classifier (2025, Deep Learning, AI System Design)
 
-A privacy-first web app that classifies brain-MRI scans into four tumor types
-entirely in the browser via ONNX Runtime Web. The scan is processed locally and
+A privacy-first web app that classifies brain-MRI scans into four categories
+(glioma, meningioma, pituitary tumor, or no tumor) entirely in the browser via ONNX Runtime Web. The scan is processed locally and
 never uploaded, so there is no inference server in the path.
 
 Her role: converted the trained model to ONNX, trading size against accuracy
